@@ -92,13 +92,14 @@ GitHub의 blame 화면은 이미 이 파일을 반영합니다.
 | `let { prop } = $props()` | `export let prop` |
 
 스토어는 일반 `.ts`가 아니라 `.svelte.ts` 파일 안의 반응형 클래스 인스턴스입니다. `src/lib/` 아래
-대부분의 디렉터리에는 그 영역에만 해당하는 규칙을 담은 `AGENTS.md`가 있으니, 코드를 바꾸기 전에
+일부 디렉터리에는 그 영역에만 해당하는 규칙을 담은 `AGENTS.md`가 있으니, 코드를 바꾸기 전에
 읽어 보세요.
 
 ## 공용 컴포넌트 \{#shared-components\}
 
-UI는 HTML 요소를 그대로 쓰지 말고 `src/lib/components/atoms/`의 래퍼(`Button`, `Input`, `Switch`,
-`Accordion`, `PopoverPanel`, `Dialog`, `ScrollArea` 등)로 만드세요. 래퍼에는 focus-visible 링,
+UI는 HTML 요소를 그대로 쓰지 말고 `src/lib/components/atoms/`의 래퍼(`Button`, `Input`, `NumberField`,
+`NativeSelect`, `Slider`, `Switch`, `Field`, `Accordion`, `PopoverPanel`, `Dialog`, `ScrollArea` 등)로
+만드세요. 래퍼에는 focus-visible 링,
 트랜지션, 비활성 스타일, 운영자가 바꿀 수 있는 팔레트가 들어 있습니다. 그냥 `<button>`을 쓰면 이 모든
 것이 빠지고, 테마가 바뀔 때 어긋나게 됩니다.
 
@@ -109,11 +110,24 @@ UI는 HTML 요소를 그대로 쓰지 말고 `src/lib/components/atoms/`의 래�
   병합되므로, `!` 수식어 **없이도** 기본 스타일을 덮어씁니다. `class="rounded-full!"`이 아니라
   `class="rounded-full"`로 쓰세요. 일반 요소에서는 충돌하는 유틸리티의 우선순위가 같아서 여전히 `!`가
   필요합니다.
-- 체크박스와 라디오는 예외입니다. 해당하는 atom이 없으므로 그대로 둡니다. bits-ui가 `child` 스니펫으로
-  다루는 요소도 bits-ui가 렌더링하는 대로 둡니다.
+- 폼 컨트롤에도 atom이 있습니다: `NumberField`, `NativeSelect`, `Slider`, `Checkbox`, `Radio`.
+  `atoms/` 밖에서 HTML 요소를 그대로 쓰면 ESLint가 막습니다. bits-ui가 `child` 스니펫으로 다루는 요소는
+  bits-ui가 렌더링하는 대로 둡니다.
+- 컨트롤의 높이는 atom의 `size` 속성을 통해 `src/routes/layout.css`의 컨트롤 스케일(`--control-xs`
+  24px부터 `--control-lg` 40px까지)에서 정해지므로, 한 줄에 놓인 컨트롤의 높이가 맞습니다. 모서리는
+  요소의 종류를 따릅니다: 컨트롤은 `rounded-md`, 떠 있는 패널이나 카드는 `rounded-lg`, 다이얼로그는
+  `rounded-xl`.
+- `Button`의 variant는 모양이 아니라 버튼이 하는 일로 고르세요. `primary`는 한 섹션의 주된 동작이며
+  많아야 하나입니다. `outline`은 그 밖에 단독으로 놓인 동작, `ghost`는 아이콘이나 행·툴바 안의 동작,
+  `muted`는 조용한 채움 버튼(행마다 있는 스테퍼, 툴바의 스크린샷과 공유), `destructive`는 삭제입니다. 켜진
+  상태로 남는 버튼은 `pressed`를 쓰며, 그러면 accent 색이 됩니다. `secondary`는 앱 안의 동작에 쓰지
+  않습니다. 구매 링크처럼 다른 곳으로 이어지는 것을 표시합니다.
+- 모션의 길이는 두 가지입니다. 제자리에서 상태가 바뀔 때는 `duration-(--motion-fast)`(150ms), 무언가
+  이동하거나 나타날 때는 `duration-(--motion-slow)`(250ms)를 씁니다. Svelte 트랜지션은
+  `#lib/utils/motion.svelte.js`의 `MOTION_FAST`나 `MOTION_SLOW`를 받습니다.
 
 색상은 `text-zinc-500` 같은 고정 팔레트 값이 아니라 항상 의미 토큰(`bg-base-100`,
-`text-base-content/60`, `text-primary` 등)을 거치게 하세요. 그래야 운영자 테마가 일관되게 유지됩니다.
+`text-muted`, `border-line`, `text-primary` 등)을 거치게 하세요. 그래야 운영자 테마가 일관되게 유지됩니다.
 
 ## 풀 리퀘스트 \{#pull-requests\}
 

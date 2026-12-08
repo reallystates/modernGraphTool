@@ -88,6 +88,9 @@ const CONFIG = {
 		//   { id: 'harman_moa_2025_ear', name: 'Harman MoA 2025 Ear (dB)',
 		//     type: 'PK', freq: 3000, q: 2, description: 'Based on Harman 2025 MoA Research.' },
 		// ],
+		// A filter may narrow its slider with min / max / step (default -20 to 20 dB
+		// in 0.5 steps; the range has to include 0):
+		// { id: 'hrtf', ..., min: -3, max: 3, step: 0.1 }
 		INITIAL_TARGET_FILTERS: [
 			{ name: 'KEMAR DF (KB006x)', filter: { tilt: -0.8, bass: 6 } },
 			{ name: 'ISO 11904-2 DF', filter: { tilt: -0.8, bass: 6 } }
@@ -234,10 +237,21 @@ const CONFIG = {
 	// different count still just add or remove bands before running — a non-empty
 	// list always wins. EQCAPS_URL points Hardware EQ and the constraint picker at a
 	// mirror of the eqcaps EQ database (default: the official /v1/ channel).
+	// FILTERS are site filters: named shelves and peaks a visitor adds to the EQ from
+	// the menu beside Add; only their gain changes, within min/max (default: none). Entries are shaped like
+	// TARGET_CUSTOMIZER.FILTERS, without TILT.
+	// To use one list in both, declare it above `const CONFIG` (const SITE_FILTERS = [...];) and set FILTERS: SITE_FILTERS in each.
 	// → docs: EQUALIZER
 	// EQUALIZER: {
 	//   AUTOEQ_DEFAULT_BAND_COUNT: 8,
 	//   EQCAPS_URL: 'https://potatosalad775.github.io/eqcaps/v1/',
+	//   FILTERS: [
+	//     { id: 'bass', name: 'Bass', type: 'LSQ', freq: 105, q: 0.707,
+	//       description: 'Low shelf at 105 Hz: more or less bass.', min: -6, max: 12 },
+	//     { id: 'ear', name: 'Ear gain', type: 'PK', freq: 2750, q: 1,
+	//       description: 'Peak at 2.75 kHz, near the ear canal resonance.', min: -6, max: 6, step: 0.1 },
+	//     { id: 'treble', name: 'Treble', type: 'HSQ', freq: 2500, q: 0.42, min: -6, max: 6 },
+	//   ],
 	// },
 
 	// "Link with uniPEQ" in the Equalizer panel: edit the EQ live with the uniPEQ

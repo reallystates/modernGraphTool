@@ -886,6 +886,11 @@ Setting `FILTERS` discards the four built-in filters entirely. If you are adding
   - `type` — Filter type: `TILT`, `LSQ` (Low Shelf), `HSQ` (High Shelf), or `PK` (Peaking).
   - `freq` — Center/corner frequency in Hz.
   - `q` — Q factor (bandwidth).
+  - `description` — Optional. Text shown behind an info button next to the slider.
+  - `min`, `max`, `step` — Optional. The slider's limits and step, in dB (dB/oct for `TILT`). Each one left out keeps the default: -20 to 20 in steps of 0.5, or -2 to 2 in steps of 0.1 for `TILT`. For a filter meant for small corrections: `{ id: "hrtf", name: "HRTF", type: "PK", freq: 8000, q: 2, min: -3, max: 3, step: 0.1 }`. The limits apply to the slider only, so keep the values in `FILTER_PRESET` and `INITIAL_TARGET_FILTERS` inside them.
+    - The range has to include 0, where a filter does nothing and where a newly added one starts: `min` at or below 0, `max` at or above it.
+    - `step` has to be at least 0.001, no larger than `max - min`, and divide both `min` and `max` evenly, so the slider can sit on 0 and reach both ends. With `step` left out, the default is used when it fits the limits, otherwise 0.1, 0.01 or 0.001.
+    - A key that breaks these rules is ignored in favour of the default, with a warning in the browser console that names the filter.
 - `FILTER_PRESET`: Preset filter configurations selectable from a dropdown.
   - `name` — Preset display name.
   - `filter` — Object mapping filter IDs to gain values.
@@ -948,6 +953,58 @@ Defaults for the Equalizer panel. See [Equalizer](../features/equalizer.mdx).
 
 - `AUTOEQ_DEFAULT_BAND_COUNT`: How many filter bands **Run AutoEQ** generates when the filter list is empty. Defaults to `8`. A non-empty list always wins, so users can still pick a count by adding or removing bands before running. Values below `1` are ignored, and the active EQ constraint's band cap still applies — a connected 5-band device gets 5.
 - `EQCAPS_URL`: Where [Hardware EQ](../features/device-peq.mdx) and the [EQ constraint](../features/equalizer.mdx#eq-constraints) picker read device and app EQ limits from — a copy of the [eqcaps](https://github.com/potatosalad775/eqcaps) `/v1/` channel. Defaults to the official one on GitHub Pages; set it for a mirror or a self-hosted copy. The URL must serve `index.json` and `profiles/` with CORS. If it can't be reached, the built-in constraints still work and devices from known makers still connect.
+- `FILTERS`: Site filters, described below. None by default.
+
+#### `FILTERS`
+
+```javascript
+EQUALIZER: {
+  FILTERS: [
+    { id: "bass", name: "Bass", type: "LSQ", freq: 105, q: 0.707,
+      description: "Low shelf at 105 Hz.", min: -6, max: 12 },
+    { id: "ear", name: "Ear gain", type: "PK", freq: 2750, q: 1, min: -6, max: 6, step: 0.1 },
+  ],
+},
+```
+
+Site filters are named filters you define for visitors to add to their EQ. With `FILTERS` set, an arrow beside the Equalizer's **Add** button opens a menu: a **Peak**, **Low Shelf** or **High Shelf** band, then your filters under **Site filters**. **Add** itself adds a Peak band straight away. Without `FILTERS`, which is the default, there is no arrow and no menu.
+
+A site filter is added at 0 dB as a band for both ears, at its `type`, `freq` and `q`. It is listed by name above the visitor's other bands, and only its gain can be changed. Everywhere else it is a band like any other: on the graph, in the audio player, in exports, History and share links, and in Hardware EQ, where it counts toward the device's band limit.
+
+Each entry has the same fields as a target customizer filter:
+
+- `id` — Unique identifier. Share links carry it, so a link to a filter whose `id`, `type`, `freq` or `q` has since changed opens with an ordinary band in its place.
+- `name` — The name visitors see, shown as written.
+- `type` — `LSQ` (Low Shelf), `HSQ` (High Shelf) or `PK` (Peaking). `TILT` is a slope across the whole curve, not a band, so it is not accepted here.
+- `freq` — Center or corner frequency in Hz, above 0.
+- `q` — Q factor, above 0.
+- `description` — Optional. Text shown behind an info button next to the name.
+- `min`, `max`, `step` — Optional. The gain's limits and step in dB, with the defaults and rules of a [target customizer filter](#target_customizer): -20 to 20 in steps of 0.5, a range that includes 0, and a step that divides both limits.
+
+An entry with another `type`, a `freq` or `q` that is not a number above 0, or an `id` already used is skipped. A `min`, `max` or `step` that breaks the rules falls back to its default. Both are reported once in the browser console, with the filter's `id`.
+
+:::tip[One list for both]
+`config.js` is plain JavaScript, so to offer the same filters in the target customizer, declare the list once above `const CONFIG` and use it in both places. Keep `TILT` out of the shared list and add it to the target customizer's own:
+
+```javascript
+const SITE_FILTERS = [
+  { id: "bass", name: "Bass", type: "LSQ", freq: 105, q: 0.707 },
+  { id: "ear", name: "Ear gain", type: "PK", freq: 2750, q: 1 },
+];
+
+const CONFIG = {
+  // ...
+  TARGET_CUSTOMIZER: {
+    CUSTOMIZABLE_TARGETS: ["KEMAR DF (KB006x) Target"],
+    FILTERS: [{ id: "tilt", name: "Tilt", type: "TILT", freq: 0, q: 0 }, ...SITE_FILTERS],
+  },
+  EQUALIZER: {
+    FILTERS: SITE_FILTERS,
+  },
+  // ...
+};
+```
+:::
 
 ### `UNIPEQ_LINK`
 

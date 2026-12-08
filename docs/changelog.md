@@ -12,6 +12,17 @@ pagefind: true
 draft: false
 ---
 
+### v2.4.0
+- Feat: The Equalizer panel is redesigned. Its sections are now tabs (**Filters**, **AutoEQ**, **History** and **Device**) instead of an accordion, and on a wide panel the filter list stays visible beside them.
+- Feat: The band list is tidier. **Add** sits beside a **…** menu with **Sort bands**, **EQ constraint** and **Delete all bands**, and **Export EQ** is one menu for both file types.
+- Feat: The audio player is docked at the bottom of the Equalizer panel, so it is in reach from every tab. The **Stop** button is gone: pause instead.
+- Feat: The audio player takes several files at once, or a whole folder in browsers that can open one. It shows each track's title, artist and cover, and has previous and next buttons. (#149)
+- Feat: The audio player has a **Fixed Headroom** switch, which keeps the volume steady while you change bands. See [Fixed headroom](./guide-for-users/equalizing.mdx#fixed-headroom). (#148)
+- Feat: A site can offer its own named filters in the Equalizer with the new `EQUALIZER.FILTERS`. Visitors add one from the arrow beside **Add** and change only its gain. See [`FILTERS`](./guide-for-admins/customize-page.mdx#filters). (#153)
+- Feat: A filter in `TARGET_CUSTOMIZER.FILTERS` can set its own slider range with `min`, `max` and `step`. See [`TARGET_CUSTOMIZER`](./guide-for-admins/customize-page.mdx#target_customizer). (#147)
+- Feat: Two variants of one phone can show the same suffix when a `description` tells them apart, instead of the second one becoming `Foam 2`. See [Sample Sets](./guide-for-admins/manage-data.mdx#sample-sets). (#154)
+- Refactor: Buttons, inputs and sliders now share one size and style across the tool, and are larger on touch screens. (#158)
+
 ### v2.3.8
 - Fix: AutoEQ's **Gain Range** now limits each band on its own, as in CrinGraph. Before, its maximum also capped the boost of the whole EQ. In **Exact match**, bands can now stack past the range where a curve falls far below the target, usually a treble that rolls off, so some fits boost more and get a lower preamp. **Treble-safe** aims for at most 6 dB of boost across the whole EQ, AutoEq's own limit, whatever the range says. Graphic EQ presets follow the same rules. If a fit gets too quiet, lower the range's maximum or switch to Treble-safe. See [Fit mode](./features/equalizer.mdx#fit-mode).
 - Fix: Hardware EQ now also warns that a device may clip when its preamp can't go as low as the bands' boost needs. Before, it warned only for devices that take no preamp at all.
