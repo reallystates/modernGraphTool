@@ -90,9 +90,10 @@ a site with no site filters has no arrow.
 
 A site filter is a band with a name and a fixed type, frequency and Q. It is added at 0 dB, for
 both ears whichever channel is in view, and listed by name under **Site filters**, above your
-other bands. Its row has a switch, the name, an info button with the admin's description if there
-is one, the type and frequency, the gain and an **×**. Only the gain changes, in the steps and
-within the limits the admin set.
+other bands. Its row has two lines. The first has a switch, the name, an info button, the gain
+box and an **×**. The second is a gain slider. The info button shows the filter's type and
+frequency, and the admin's description if there is one. Only the gain changes: drag the slider, or
+type a value in the box. Both keep to the steps and limits the admin set.
 
 - Each site filter can be in the list once. While it is, its menu item says **Already in the
   list**.
@@ -106,7 +107,7 @@ within the limits the admin set.
   the site filters stay on top of the result. They don't count toward
   [AutoEQ's band count](#autoeq-band-count).
 - If the active [EQ constraint](#eq-constraints) can't take a site filter's type, frequency or Q,
-  the filter is marked, and **Fit** turns it into an ordinary band that the constraint accepts.
+  the filter's info button is marked, and **Fit** turns it into an ordinary band that the constraint accepts.
 
 ## Per-channel EQ
 
@@ -231,20 +232,30 @@ shows the cover and title of what is playing, **EQ on** or **EQ off** for whethe
 **Play** or **Pause**, and a chevron. With two or more audio files in the list, **Previous track**
 and **Next track** sit either side of **Play**.
 
-The chevron opens a sheet above the bar with the rest: the source select (**White Noise**, **Pink
-Noise**, **Tone Generator**, **Sine Sweep** or **Audio File**), the controls of that source, the
-seek bar, the volume, and the **Playback options**: **EQ Effect**, **Fixed Headroom**, **Spectrum**
-and **Frequency Range**. The bands stay editable while it is open. The chevron, or Escape inside the
-sheet, closes it.
+The chevron opens a sheet above the bar with the rest. From the bottom up: the source select
+(**White Noise**, **Pink Noise**, **Tone Generator**, **Sine Sweep** or **Audio File**), the
+volume, and the controls of that source with the seek bar, under the track list. In a sheet wide
+enough, the track list sits to the left of everything else, and the track that is playing is shown
+above the controls with its cover art, artist and album when the list leaves room. The button at
+the end of the source row opens the **Playback options**: **EQ Effect**, **Fixed Headroom**,
+**Spectrum** and **Frequency Range**.
+
+The sheet lies over the panel and is only as tall as what it holds, so with a tone or one file
+most of the panel stays in view and the bands stay editable; scroll a tab to bring its last rows
+out from under the sheet. A long track list grows the sheet, up to about 420 px. A panel shorter
+than that, as on a phone, can be covered whole; a tall one lets the sheet grow further, as long
+as about 380 px of the panel stays in view above it. Where the sheet leaves less than a row of a
+tab in view, what is under it can't be used: close the sheet to edit the bands again. The chevron,
+or Escape inside the sheet, closes it.
 
 There is no Stop button: press **Pause**. For what the player does while a device applies the EQ,
 and for Fixed Headroom, see [Audio preview](../guide-for-users/equalizing.mdx#audio-preview).
 
 ### Audio files
 
-With **Audio File** as the source, **Add files** opens a file picker that takes several files at
-once, and **Add folder** adds every audio file in a folder. **Add folder** shows only in browsers
-that can open a folder.
+With **Audio File** as the source, **Add** opens a menu: **Add files** opens a file picker that
+takes several files at once, and **Add folder** adds every audio file in a folder. In a browser
+that cannot open a folder there is no menu, and the button is **Add files**.
 
 - The list holds up to 50 tracks. Files past that are left out, and a message says how many.
 - Each batch goes at the end of the list in name order, with numbers by value: `2 Intro` comes

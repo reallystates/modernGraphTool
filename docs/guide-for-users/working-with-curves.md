@@ -23,14 +23,27 @@ This page walks through every control on a single row, from left to right and to
 
 A single row contains:
 
-- **Top line:** a color picker, the device name (with a variant dropdown if the device has variants), and a cluster of action buttons on the right.
+- **Left edge:** a color picker and, for a device with a description, an info button under it.
+- **Top line:** the device name (with a variant dropdown if the device has variants), and a cluster of action buttons on the right.
 - **Bottom line:** a channel selector (for devices that have channels) and a Y-offset control.
+
+### On a phone
+
+On a phone, three of these controls open as a **sheet at the bottom of the screen** instead of a small popover beside the button: the color picker, the channel and sample selector of a device with sample sets, and a target's Pref. Adjustment. The graph stays in view above the sheet, so you can watch the curve while you change it. The sheet's header shows which curve it belongs to. Close it with its **×** button or by tapping outside it.
+
+On a touch screen of any size, the checkboxes, number boxes and sliders in these three panels are larger, so they are easier to hit with a finger. A wider screen, such as a tablet, keeps the popover.
 
 ## Color picker
 
 The small colored square on the left is the curve's **color on the graph**. Click it to open the [color picker](./appearance-and-language.mdx#per-curve-color) — a small popover with a native color field, HSL inputs, dash-pattern controls, and a randomize button. Use it when you have several curves in similar hues and want to make one stand out.
 
 New curves are assigned automatic colors from a palette, so you rarely need to set them manually.
+
+## Device info
+
+A device that the site has written a description for shows a small **info button** under its color square. Click it to read the whole description, with the device's price and its review and shop links when the site lists them. It is the same information the device has in the Devices panel, so you don't have to look the device up there.
+
+A device without a description has no info button, and neither has a target or a curve you uploaded.
 
 ## Name and variant dropdown
 
