@@ -1584,7 +1584,7 @@ These drive the SVG rendering where Tailwind classes cannot be used:
   --color-graph-baseline: rgba(0, 0, 0, 0.25); /* Baseline indicator */
   --color-graph-compare: rgba(0, 0, 0, 0.55); /* History & Compare A/B ghost trace */
   --color-graph-label: var(--color-base-content); /* Legend and readout names */
-  --color-graph-label-muted: color-mix(in oklab, var(--color-base-content) 80%, transparent); /* Their suffixes and second lines */
+  --color-graph-label-muted: color-mix(in oklab, var(--color-base-content) 80%, transparent); /* Their captions and key lines */
 }
 
 
@@ -1599,6 +1599,8 @@ These drive the SVG rendering where Tailwind classes cannot be used:
 ```
 
 The text of the legend and the pointer readout takes `--color-graph-label` and `--color-graph-label-muted`, never the curve colour, so a pale curve still has a readable name. They follow `--color-base-content` in every mode, which is why they have no `.dark` value; set one in `.dark` to give the dark theme its own. A `theme.css` without them falls back to the same values.
+
+A legend pill is tinted in its curve’s colour over `--color-base-100`. How much of the colour it takes is set by `--color-graph-pill-tint` for the fill (`10%`, and `18%` in `.dark`) and `--color-graph-pill-border` for the border (`62%`, and `55%` in `.dark`). They are not in `theme.css`; add them there to change the amounts.
 
 The [uniPEQ Link](/modernGraphTool/docs/features/unipeq-link/) QR code has two more. They have no `.dark` value on purpose: the code stays dark on light in both modes, since not every camera app reads an inverted one. A `theme.css` without them falls back to the base content and background colors.
 
@@ -1763,11 +1765,13 @@ VISUALIZATION: {
   LABEL: {
     LOCATION: "BOTTOM_LEFT",
     POSITION: {
-      LEFT: "0", RIGHT: "30", UP: "30", DOWN: "0",
+      LEFT: "0", RIGHT: "45", UP: "21", DOWN: "0",
     },
-    TEXT_SIZE: "12px",
-    TEXT_WEIGHT: "600",
-    MAX_ROWS: 8,
+    TEXT_SIZE: "11px",
+    TEXT_WEIGHT: "650",
+    MAX_ROWS: 10,
+    BACKGROUND_OPACITY: 0.8,
+    ENLARGE_ON_PHONE: false,
   },
   BASELINE_LABEL: {
     LOCATION: "TOP_LEFT",
@@ -1798,27 +1802,31 @@ Sets the default display range for the Y-axis (dB).
 
 #### `LABEL`
 
-Sets the position, size, weight and row limit of the legend drawn on the graph: one chip per Phone/Target, with a sample of its line, its name and its channels. Optional — the defaults below produce the layout modernGraphTool ships with, so set this only to move or resize the legend.
+Sets the position, size, weight and row limit of the legend drawn on the graph: one pill per Phone/Target, with its name and, under it, a word that names each of its lines (`Left`, `Right`, a sample run’s label) followed by a sample of that line. A sample set whose curves are drawn for more than one channel is listed run by run instead: each run’s label, then `Left`, `Right` or `AVG` with a sample for each channel it is drawn for. Up to three runs take a line each; with more, two or more share a line where the pill is wide enough, and each takes a line of its own where it is not. One exception: while a device’s EQ curve is drawn with it, the pill keeps a single key line (`With EQ`, `Before EQ`, then each run’s label once, with one sample), and the channels follow the device’s name. Optional — the defaults below produce the layout modernGraphTool ships with, so set this only to move or resize the legend.
 
 * `LOCATION` : Legend corner — default `BOTTOM_LEFT`
-  * Choose from `BOTTOM_LEFT`, `BOTTOM_RIGHT`, `TOP_LEFT`, `TOP_RIGHT`. In a right-hand corner the chips line up on the right and each row reads name, then sample.
+  * Choose from `BOTTOM_LEFT`, `BOTTOM_RIGHT`, `TOP_LEFT`, `TOP_RIGHT`. In a right-hand corner the pills line up on their right edges; the text inside each one still reads from the left.
 
-* `POSITION` : Fine-tune the legend position — by default the legend sits 30 units in from its corner on both sides
+* `POSITION` : Fine-tune the legend position — by default the legend sits 45 units in from the side of its corner and 21 from its top or bottom
 
   * Applied as `x + RIGHT - LEFT` and `y + DOWN - UP`, from whichever corner `LOCATION` anchors to. All four always apply — they are not specific to the chosen corner.
-  * A key you leave out keeps the 30-unit inset toward the inside of the plot (and 0 away from it). A key you set, `"0"` included, is used as written.
+  * A key you leave out keeps the default inset toward the inside of the plot (45 for `LEFT` or `RIGHT`, 21 for `UP` or `DOWN`) and 0 away from it. A key you set, `"0"` included, is used as written.
 
-* `TEXT_SIZE` : Legend text size (in px) — default `"12px"`. On a graph rendered under 600px wide, the text is kept at least 9 screen pixels tall.
+* `TEXT_SIZE` : Legend text size (in px) — default `"11px"`. The lines under a name are drawn a little smaller: 10 for 11. The legend keeps this size at every graph width (see `ENLARGE_ON_PHONE`). The pointer readout uses the same size, or `12px` when this is not set, and on a graph rendered under 600px wide its text is kept at least 9 screen pixels tall.
 
-* `TEXT_WEIGHT` : Name weight (choose a multiple of 100 from 100 to 900) — default `"600"`.
+* `TEXT_WEIGHT` : Name weight (a number from 100 to 900) — default `"650"`. It applies to the name of the device or target. A variant’s `suffix` after it, such as `Foam Tip`, is always drawn at regular weight (400), as are the caption and the lines under the name. The one exception is the label of a run in a sample set listed run by run: it is drawn at 600, or at this weight when this is lighter.
 
-* `MAX_ROWS` : The most rows the legend shows — default `8`. On a graph rendered under 600px wide, at most `5`. A target’s adjustment line counts as half a row. Past the limit, sample sets fold to one row each first, then a `+N more` line ends the list.
+* `MAX_ROWS` : The most lines the legend shows, at every graph width — default `10`. Every line of a pill counts: its name, a caption that moved under the name, and each line of samples. A pill is shown whole or left out; past the limit, a `+N more` pill ends the list. The first pill is always shown, even when it alone has more lines than the limit. With `ENLARGE_ON_PHONE`, fewer lines are shown on a narrow graph when the pills would otherwise stand taller than the plot.
+
+* `BACKGROUND_OPACITY` : How solid the background of a pill is, from `0` (clear) to `1` (solid) — default `0.8`. Lower it to let a curve that runs behind the legend show through, such as the bass roll-off of an open-back headphone under a bottom-left legend. Only the background fades: the outline, the names and the samples stay solid. A value outside 0 to 1 is ignored. The pointer readout keeps its solid background.
+
+* `ENLARGE_ON_PHONE` : Whether the legend’s text is drawn larger on a graph rendered under 600px wide, so that it is at least 9 screen pixels tall — default `false`. By default the legend takes the same share of the graph on a phone as on a desktop, as in other graph tools, so a screenshot looks the same from either; its text is then small on a phone (about 5 pixels on a 360px-wide graph) until the visitor zooms in or turns the phone. Set it to `true` to keep the legend readable on a phone at the cost of a larger legend over the curves. The pointer readout is always enlarged.
 
 #### `BASELINE_LABEL`
 
 Sets the position, size, weight, etc., of the baseline label displayed on the graph when a baseline (compensation) target is active. Also optional.
 
-* Same options as `LABEL` above except `MAX_ROWS`, with defaults `LOCATION: "TOP_LEFT"`, `POSITION: { RIGHT: "44", DOWN: "39", LEFT: "0", UP: "0" }`, `TEXT_SIZE: "14px"`, `TEXT_WEIGHT: "500"`.
+* Same options as `LABEL` above except `MAX_ROWS`, `BACKGROUND_OPACITY` and `ENLARGE_ON_PHONE`, with defaults `LOCATION: "TOP_LEFT"`, `POSITION: { RIGHT: "44", DOWN: "24", LEFT: "0", UP: "0" }`, `TEXT_SIZE: "14px"`, `TEXT_WEIGHT: "500"`.
 
 #### `RIG_DESCRIPTION`
 
@@ -2234,7 +2242,8 @@ Sets the thickness, dash style, color palette, etc., of graph lines. You can als
 
     * Accepts values according to the ‘stroke-dasharray’ attribute. For a detailed explanation, refer to the [MDN documentation](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/stroke-dasharray).
     * Setting to `0 1` will not display the line.
-    * Setting to `null` will display the line as solid.
+    * Setting to `1 0` will display the line as solid.
+    * Setting to `null`, or leaving the target out of the list, gives it an automatic [line style](/modernGraphTool/docs/guide-for-users/appearance-and-language/#per-curve-color).
 
 * `TARGET_TRACE_COLOR` : Sets the color a specific target starts with.
 
@@ -3768,7 +3777,7 @@ And `samples`, in object form:
 * `files` (Array of Strings): Explicit base filename per run, loaded as `{name} L.txt` and `{name} R.txt`. Use this **or** `count`, not both.
 * `labels` (Array of Strings, Optional): A human-readable name per run — shown in the sample picker and on the graph label, e.g. `HD 600 Leather Pad (Center, R)`. Defaults to the `files` values, or to “Sample 1”, “Sample 2”… for the `count` form.
 * `display` (Array of Strings, Optional): Any combination of `avg`, `curves` and `fill`. Seeds the toggles; the user can still change them per curve. Defaults to `SAMPLES.DEFAULT_DISPLAY` in `config.js`.
-* `description` (String, Optional): A short caption for the set, describing what varies, e.g. `"(Fit Position)"`, `"(Rig Variance)"`, `"(Insertion Depth)"`. It is shown beside the device name and added to the graph label while the deviation fill is on, so keep it short.
+* `description` (String, Optional): A short caption for the set, describing what varies, e.g. `"(Fit Position)"`, `"(Rig Variance)"`, `"(Insertion Depth)"`. It is shown beside the device name and added to the graph label while the deviation fill is on, so keep it short. It is shown as written: put it in parentheses if you want them.
 
 Two descriptions, two places
 
@@ -4674,18 +4683,20 @@ If the site hasn’t enabled i18n, the selector is hidden and the UI uses whatev
 
 Missing your language, or spotted a clumsy translation? You can fix it yourself in your browser, no code required. See [Translating](/modernGraphTool/docs/guide-for-developers/translating/).
 
-## Per-curve color
+## Per-curve color and line style
 
 The color swatch at the start of each selection-list row opens a small **color picker** popover. Use it when the auto-assigned palette doesn’t give you enough contrast — for example, two loaded headphones ended up in similar blues and you can’t tell which line is which.
 
 The popover contains:
 
 * A native **color field** you can click to open your system’s color picker, or type a hex value into directly.
-* **HSL inputs** (hue, saturation, lightness) for numeric precision.
-* **Dash-pattern inputs** to draw the curve as a dashed line instead of solid — useful for distinguishing a second copy of the same device or for matching a convention you’ve set elsewhere.
+* **L, C and H inputs** (lightness, chroma, hue) for numeric precision.
+* **Line style** tiles: solid, dashed, long dash, dotted, dash and dot, and long and short dash. Click the sample you want. This is useful for distinguishing a second copy of the same device or for matching a convention you’ve set elsewhere. A target the site gives a pattern that is not one of these styles also has a **Site default** tile, so you can always go back to it.
 * A **randomize** button that picks a fresh color for you.
 
-Changes apply live as you edit. Close the popover when you’re done. Colors and dash patterns are saved into share URLs, so if you set a specific style to make a point, the link you send will preserve it.
+Changes apply live as you edit. Close the popover when you’re done. A share URL does not carry colors or line styles. To show someone the styles you picked, send a [screenshot](/modernGraphTool/docs/guide-for-users/sharing-and-exporting/).
+
+A target starts with a line style that no other target on the graph uses, until all five broken styles are taken.
 
 To reset a curve back to its auto-assigned color, remove it and reload it from the Device panel — or just pick a fresh color.
 
@@ -5370,7 +5381,7 @@ If you want the recipient to see exactly what you saw, make sure they open the U
 
 ## Screenshot
 
-Click the **Screenshot** button and modernGraphTool generates a PNG of the current graph view, labels and all, and downloads it to your browser’s default download location.
+Click the **Screenshot** button and modernGraphTool generates a PNG of the current graph view, labels and all, and downloads it to your browser’s default download location. On an iPhone or iPad it opens the share sheet instead, where you can save the image to Photos or Files, or send it to another app. If the image takes more than a few seconds to draw, a message with a **Share** button appears first; tap it to open the sheet.
 
 The screenshot includes:
 
@@ -5604,7 +5615,7 @@ On a touch screen of any size, the checkboxes, number boxes and sliders in these
 
 ## Color picker
 
-The small colored square on the left is the curve’s **color on the graph**. Click it to open the [color picker](/modernGraphTool/docs/guide-for-users/appearance-and-language/#per-curve-color) — a small popover with a native color field, HSL inputs, dash-pattern controls, and a randomize button. Use it when you have several curves in similar hues and want to make one stand out.
+The small colored square on the left is the curve’s **color on the graph**. Click it to open the [color picker](/modernGraphTool/docs/guide-for-users/appearance-and-language/#per-curve-color) — a small popover with a native color field, L, C and H inputs, line style tiles, and a randomize button. Use it when you have several curves in similar hues and want to make one stand out.
 
 New curves are assigned automatic colors from a palette, so you rarely need to set them manually.
 
@@ -5960,16 +5971,34 @@ Everything that isn’t the app bundle itself (data, config, theme, Preference B
 
 # modernGraphTool v2 Changelog
 
+### v2.4.5
+
+* Feat: A curve’s line style is now picked from drawn samples, such as dotted or dash and dot, in place of the Tick and Space numbers. Targets start with one of these styles, so a changed one can be set back. See [Per-curve color and line style](/modernGraphTool/docs/guide-for-users/appearance-and-language/#per-curve-color). (#179)
+* Feat: On an iPhone or iPad, **Screenshot** now opens the share sheet, where you can save the image to Photos or send it to another app. Before, Safari’s **View** option did nothing. See [Screenshot](/modernGraphTool/docs/guide-for-users/sharing-and-exporting/#screenshot). (#183)
+* Fix: An exported screenshot now uses the same font as the page, so a long name no longer runs out of its legend pill. Before, the image fell back to a system font. See [Screenshot](/modernGraphTool/docs/guide-for-users/sharing-and-exporting/#screenshot). (#181)
+
+### v2.4.4
+
+* Feat: In the legend and the pointer readout, only a device’s name is bold now. A variant’s `suffix`, such as `Foam Tip`, follows it at regular weight, so you can see where the name ends. See [`LABEL`](/modernGraphTool/docs/guide-for-admins/customize-page/#label). (#178)
+* Fix: In the legend, a sample set drawn for more than one channel is now listed run by run, and each curve has its own line sample. Before, a run’s second channel had none. See [`LABEL`](/modernGraphTool/docs/guide-for-admins/customize-page/#label). (#174)
+* Fix: A sample set’s own average now reads `Set average` in the legend and the pointer readout. Before, it could read `AVG`, which is also the name of the channel that averages left and right. (#174)
+* Fix: The pointer readout lists a sample set’s curves in the legend’s order. On a narrow phone, a long row keeps its channel and shortens the name, so the left and right rows no longer read the same. (#177)
+* Fix: The legend shows a sample set’s caption as it is written again, parentheses included. See [Sample Sets](/modernGraphTool/docs/guide-for-admins/manage-data/#sample-sets). (#178)
+* Fix: A share link that names the same run of a sample set twice now draws that curve once. (#177)
+
 ### v2.4.3
 
 * Feat: A filter’s tooltip and info button in a target’s **Pref. Adjustment**, and a site filter’s in the Equalizer, now show its Q after its type and frequency, such as “Low Shelf, 105 Hz, Q 0.707”.
-* Feat: The legend on the graph is redesigned. Each curve gets one chip with a short sample of its line in its own colour, dash and thickness, so targets that share one grey can be told apart by their dashes. Names are in the text colour rather than the curve’s, which was hard to read for pale colours. Channels follow the name (`HD 600 L · R`) instead of taking a row each, a target’s adjustment sits on a second line under its name, and the runs of a sample set and the EQ pair are listed under their device. The text is smaller (`TEXT_SIZE` is now 12 by default) and stays readable on a phone, where long names are cut short. (#169)
-* Feat: The legend shows at most 8 rows, or 5 on a phone. Past that, sample sets fold to one row each, then a `+N more` line ends the list. Set the limit with the new `VISUALIZATION.LABEL.MAX_ROWS`. See [`LABEL`](/modernGraphTool/docs/guide-for-admins/customize-page/#label). (#169)
-* Feat: The pointer readout is now one card: the frequency, then each curve with its line sample, its name and its value in a column on the right. It lists each channel and run on a row of its own, as many rows as the plot has room for and at most 7 on a phone; a `+N more` line stands for the rest. The card stays beside the pointer and inside the plot. (#169)
+* Feat: The legend on the graph is redesigned as tinted pills. Each item gets one pill in a light tint of its colour, with its name in bold and, on a line under it, a word for each of its curves followed by a short sample of its line in its own colour, dash and thickness: `Left` and `Right` for channels, the label of each run of a sample set, `With EQ` and `Before EQ` for the EQ pair. Before, each channel took a row of its own. Names are in the text colour rather than the curve’s, which was hard to read for pale colours. Targets stay neutral, with their dashed sample after the name or after their adjustments, so targets that share one grey can be told apart by their dashes. A dashed sample is as long as its own pattern needs to end on a whole repeat, up to 3.5 times the text size; a pattern longer than that is cut there. (#169)
+* Feat: The legend text is smaller: 11 units by default (`TEXT_SIZE`, was 14), with names at weight 650 (`TEXT_WEIGHT`, was 600). The legend has the same structure and the same text size on a phone as on a wide screen, so a screenshot looks the same from either. Set the new `VISUALIZATION.LABEL.ENLARGE_ON_PHONE: true` to draw its text larger on a phone instead (at least 9 screen pixels tall). A set’s caption follows the name when it fits and moves to a line of its own when it does not, and samples wrap to a second line before anything is cut short. (#169)
+* Feat: The legend shows at most 10 lines at every width, counting every line of a pill, and fewer where the pills would stand taller than the plot. A pill is shown whole or stands in the `+N more` pill that ends the list. Set the limit with the new `VISUALIZATION.LABEL.MAX_ROWS`. See [`LABEL`](/modernGraphTool/docs/guide-for-admins/customize-page/#label). (#169)
+* Feat: The new `VISUALIZATION.LABEL.BACKGROUND_OPACITY` sets how solid the background of a legend pill is, from 0 to 1. It is 0.8 by default, so a curve that runs behind the legend, such as an open-back headphone’s bass roll-off, shows through. See [`LABEL`](/modernGraphTool/docs/guide-for-admins/customize-page/#label).
+* Feat: The pointer readout is now one card: the frequency, then each curve with its line sample, its name and its value in a column on the right. It lists each channel and run on a row of its own, named with the same words as the legend, as many rows as the plot has room for and at most 7 on a phone; a `+N more` line stands for the rest. The card stays beside the pointer and inside the plot. (#169)
 * Feat: Targets no longer all start in the same gray. The first target on the graph keeps the neutral gray, and each further one gets its own muted shade, far less saturated than a measurement’s color, so several targets can be told apart at a glance. (#169)
 * Feat: A site can set the color a target starts with, by name, with the new `TRACE_STYLING.TARGET_TRACE_COLOR`. See [`TRACE_STYLING`](/modernGraphTool/docs/guide-for-admins/customize-page/#trace_styling). (#169)
 * Refactor: The Equalizer no longer shows a notification each time the preamp is lowered to prevent clipping. It came up again and again while trying out a band’s gain, and covered part of the graph on a phone. Instead, the digits of the preamp above the band list now roll to the new value, and a screen reader announces the lower preamp once the edits have settled. (#170)
-* Fix: The legend now sits 30 units in from whichever corner `LABEL.LOCATION` names. Before, the default offsets suited the bottom-left corner only and put a legend in a right-hand corner partly off the plot. A `POSITION` key set in `config.js` keeps its value. (#169)
+* Refactor: The rig description and the baseline label now sit just over the +20 dB line of the default scale instead of just under it, and the watermark in the shipped `config.js` just under the −20 dB line (`POSITION.UP: "28"`, was `"43"`), just above the bottom of the legend. This leaves the middle of the graph to the curves. A `config.js` of your own keeps the watermark position it sets. (#169)
+* Fix: The legend now sits 45 units in from the side and 21 from the top or bottom of whichever corner `LABEL.LOCATION` names. Before, the default offsets suited the bottom-left corner only and put a legend in a right-hand corner partly off the plot. A `POSITION` key set in `config.js` keeps its value. (#169)
 
 ### v2.4.2
 
